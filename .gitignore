@@ -1,0 +1,17 @@
+# Candidate data: personal information, never commit it
+App_Data/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Angular (see also candidate-portal-ui/.gitignore)
+node_modules/
+dist/
+.angular/
+
+# Secrets
+.env
+appsettings.*.local.json
