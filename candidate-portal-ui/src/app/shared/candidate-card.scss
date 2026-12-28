@@ -1,0 +1,183 @@
+// id-card.ts draws the same design for the downloaded image. Change both together.
+:host {
+  // The card looks the same in light and dark mode, like the downloaded image.
+  --petrol: #0b4f55;
+  --petrol-deep: #07363b;
+  --mist: #eef3f3;
+
+  display: block;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  padding: 46px 24px 0;
+  border-radius: 18px;
+  background: var(--petrol-deep);
+  color: #fff;
+  text-align: left;
+}
+
+// The hole a lanyard clips into.
+.slot {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 56px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--mist);
+  transform: translateX(-50%);
+}
+
+.new {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 48px;
+  border-radius: 4px;
+  background: #5f7073;
+  font: 600 13px/24px var(--font-display);
+  text-align: center;
+}
+
+.picture {
+  position: relative;
+  align-self: flex-start;
+  margin-bottom: 16px;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--petrol);
+  font: 500 25px/1 var(--font-display);
+
+  // Makes room for the badge.
+  &:has(+ .badge) {
+    box-sizing: border-box;
+    padding-bottom: 14px;
+  }
+
+  &.empty {
+    border: 1px dashed rgb(255 255 255 / 40%);
+    background: none;
+  }
+}
+
+.photo {
+  display: block;
+  width: 96px;
+  height: 120px;
+  border-radius: 8px;
+  background: var(--petrol);
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+// Lies across the photo, a little wider than it, and below the face.
+.badge {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: 112px;
+  border-radius: 4px;
+  font: 600 14px/26px var(--font-display);
+  text-align: center;
+  transform: translateX(-50%);
+
+  &.shortlisted {
+    background: var(--saffron);
+    color: var(--petrol-deep);
+  }
+
+  &.selected {
+    background: #2b7a45;
+  }
+
+  &.rejected {
+    background: #b3261e;
+  }
+
+  // Leaves the initials readable. They are smaller than a photo.
+  .initials + & {
+    bottom: -8px;
+    left: -8px;
+    width: 96px;
+    transform: none;
+  }
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  margin-bottom: 6px;
+  font: 500 24px/32px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.job {
+  color: #cfe0e1;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.empty {
+  color: #8fb0b3;
+}
+
+dl {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+dt {
+  color: #a9c3c5;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin: auto -24px 0;
+  padding: 0 24px;
+  background: var(--petrol);
+  color: #cfe0e1;
+  font-size: 13px;
+}
+
+.issued .strip {
+  background: var(--saffron);
+  color: var(--petrol-deep);
+}
+
+.candidate-id {
+  font: 600 22px/1 var(--font-display);
+  letter-spacing: 0.02em;
+}

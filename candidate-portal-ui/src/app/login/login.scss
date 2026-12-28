@@ -1,0 +1,73 @@
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  max-width: 1040px;
+  min-height: 540px;
+  margin: 16px auto 0;
+}
+
+.form {
+  align-self: center;
+  padding: 48px;
+
+  p {
+    margin: 10px 0 28px;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+form {
+  display: grid;
+  gap: 10px;
+
+  .error {
+    margin: 0 0 8px;
+    color: var(--mat-sys-error);
+  }
+}
+
+// A stack of blank candidate cards. The outline keeps the overlapping cards apart.
+.art {
+  position: relative;
+  overflow: hidden;
+  background: var(--mat-sys-primary-container);
+
+  app-candidate-card {
+    position: absolute;
+    top: 84px;
+    left: calc(50% - 150px);
+    width: 300px;
+    border-radius: 18px;
+    box-shadow: 0 0 0 5px var(--mat-sys-primary-container);
+
+    &:nth-child(1) {
+      transform: translateX(-56px) rotate(-11deg);
+    }
+
+    &:nth-child(2) {
+      transform: translateX(56px) rotate(9deg);
+    }
+
+    &:nth-child(3) {
+      transform: rotate(-2deg);
+    }
+  }
+}
+
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .form {
+    padding: 32px 20px;
+  }
+
+  .art {
+    display: none;
+  }
+}

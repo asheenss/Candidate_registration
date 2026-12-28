@@ -1,0 +1,491 @@
+<div class="page">
+  @if (registered(); as candidate) {
+    <div class="done" role="status">
+      <app-candidate-card class="issue" [details]="candidate" [photo]="registeredPhoto()" />
+      <div>
+        <h1>Registration complete</h1>
+        <p>
+          Thank you, {{ candidate.firstName }}. Your details are saved and our recruitment team can
+          now see them.
+        </p>
+        <p>
+          Keep your candidate ID, <strong>{{ candidate.id }}</strong>, for any questions later.
+        </p>
+        <button mat-stroked-button type="button" (click)="registerAnother()">
+          Register another candidate
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="page-header">
+      <div>
+        <h1>Register as a candidate</h1>
+        <p>
+          Fill in your details once and our recruitment team can match you to open roles. Fields
+          marked * are required.
+        </p>
+      </div>
+    </div>
+    <div class="with-aside">
+      <aside>
+        <app-candidate-card
+          class="preview"
+          aria-hidden="true"
+          [details]="form.getRawValue()"
+          [photo]="photo()?.address ?? ''"
+        />
+        <nav aria-label="Form sections">
+          @for (section of progress(); track section.key) {
+            <button type="button" (click)="goTo(section.key)">
+              <mat-icon aria-hidden="true" [class.complete]="section.complete">{{
+                section.complete ? 'check_circle' : 'radio_button_unchecked'
+              }}</mat-icon>
+              <span>{{ section.label }}</span>
+              <small>{{ section.status }}</small>
+              <strong>{{ section.percent }}%</strong>
+            </button>
+          }
+        </nav>
+      </aside>
+
+      <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <section id="section-personal" tabindex="-1">
+          <h2>Personal Information</h2>
+          <div class="fields">
+            <div class="full upload">
+              @if (photo(); as chosen) {
+                <img [src]="chosen.address" alt="Your photo, as it appears on your ID card" />
+              }
+              <input
+                #photoInput
+                type="file"
+                hidden
+                accept="image/jpeg,image/png"
+                (change)="selectPhoto(photoInput)"
+              />
+              <button
+                mat-stroked-button
+                type="button"
+                aria-describedby="photo-help"
+                [disabled]="preparingPhoto()"
+                (click)="photoInput.click()"
+              >
+                <mat-icon>add_a_photo</mat-icon>
+                {{ photo() ? 'Replace' : 'Upload photo' }}
+              </button>
+              @if (photo()) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Remove photo"
+                  (click)="removePhoto()"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+              <p id="photo-help">
+                Optional, for your ID card. JPG or PNG, up to 10 MB. Keep your face in the middle.
+              </p>
+              @if (photoError()) {
+                <p class="error" role="alert">{{ photoError() }}</p>
+              }
+            </div>
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <mat-icon matIconPrefix>person</mat-icon>
+              <input matInput formControlName="firstName" autocomplete="given-name" />
+              @if (isConfirmed('firstName')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('firstName') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <mat-icon matIconPrefix>badge</mat-icon>
+              <input matInput formControlName="lastName" autocomplete="family-name" />
+              @if (isConfirmed('lastName')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('lastName') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Date of Birth</mat-label>
+              <mat-icon matIconPrefix>cake</mat-icon>
+              <input
+                matInput
+                formControlName="dateOfBirth"
+                autocomplete="bday"
+                inputmode="numeric"
+                (beforeinput)="limitDateCharacters($event)"
+                [matDatepicker]="birthDatePicker"
+                [min]="earliestBirthDate"
+                [max]="latestBirthDate"
+              />
+              @if (isConfirmed('dateOfBirth')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-datepicker-toggle matIconSuffix [for]="birthDatePicker" />
+              <mat-datepicker #birthDatePicker startView="multi-year" [startAt]="calendarStart" />
+              <mat-hint>DD/MM/YYYY, or choose from the calendar</mat-hint>
+              <mat-error>{{ error('dateOfBirth') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Gender</mat-label>
+              <mat-icon matIconPrefix>wc</mat-icon>
+              <mat-select formControlName="gender">
+                @for (option of genders; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('gender') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Nationality</mat-label>
+              <mat-icon matIconPrefix>flag</mat-icon>
+              <input
+                matInput
+                formControlName="nationality"
+                placeholder="Type to search"
+                autocomplete="off"
+                [matAutocomplete]="countryList"
+              />
+              @if (isConfirmed('nationality')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-icon matIconSuffix class="arrow">arrow_drop_down</mat-icon>
+              <mat-autocomplete
+                #countryList="matAutocomplete"
+                [autoActiveFirstOption]="!!form.controls.nationality.value"
+              >
+                @for (country of countries(); track country) {
+                  <mat-option [value]="country">{{ country }}</mat-option>
+                }
+              </mat-autocomplete>
+              <mat-error>{{ error('nationality') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Mobile Number</mat-label>
+              <mat-icon matIconPrefix>phone_iphone</mat-icon>
+              <span matTextPrefix>+971&nbsp;</span>
+              <input
+                matInput
+                formControlName="mobileNumber"
+                type="tel"
+                autocomplete="tel"
+                placeholder="50 123 4567"
+                (beforeinput)="limitMobileDigits($event)"
+                (blur)="tidyMobileNumber()"
+              />
+              @if (isConfirmed('mobileNumber')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>Up to 10 digits, without the country code</mat-hint>
+              <mat-error>{{ error('mobileNumber') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Email Address</mat-label>
+              <mat-icon matIconPrefix>mail</mat-icon>
+              <input matInput formControlName="email" type="email" autocomplete="email" />
+              @if (isConfirmed('email')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('email') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Current Location</mat-label>
+              <mat-icon matIconPrefix>location_on</mat-icon>
+              <input matInput formControlName="currentLocation" />
+              @if (isConfirmed('currentLocation')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('currentLocation') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Address</mat-label>
+              <mat-icon matIconPrefix>home</mat-icon>
+              <textarea matInput formControlName="address" rows="3"></textarea>
+              @if (isConfirmed('address')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('address') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </section>
+        <section id="section-professional" tabindex="-1">
+          <h2>Professional Information</h2>
+          <div class="fields">
+            <mat-form-field appearance="outline">
+              <mat-label>Current Job Title</mat-label>
+              <mat-icon matIconPrefix>work</mat-icon>
+              <input matInput formControlName="currentJobTitle" autocomplete="organization-title" />
+              @if (isConfirmed('currentJobTitle')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>Your most recent one if you are not working now</mat-hint>
+              <mat-error>{{ error('currentJobTitle') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Current Company</mat-label>
+              <mat-icon matIconPrefix>business</mat-icon>
+              <input matInput formControlName="currentCompany" autocomplete="organization" />
+              @if (isConfirmed('currentCompany')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>Your most recent one if you are not working now</mat-hint>
+              <mat-error>{{ error('currentCompany') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Total Experience</mat-label>
+              <mat-icon matIconPrefix>timeline</mat-icon>
+              <input
+                matInput
+                formControlName="totalExperience"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+              />
+              @if (isConfirmed('totalExperience')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>In years</mat-hint>
+              <mat-error>{{ error('totalExperience') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Relevant Experience</mat-label>
+              <mat-icon matIconPrefix>star_outline</mat-icon>
+              <input
+                matInput
+                formControlName="relevantExperience"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+              />
+              @if (isConfirmed('relevantExperience')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>In years</mat-hint>
+              <mat-error>{{ error('relevantExperience') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Current Salary</mat-label>
+              <mat-icon matIconPrefix>payments</mat-icon>
+              <span matTextPrefix>AED&nbsp;</span>
+              <input
+                matInput
+                formControlName="currentSalary"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+              />
+              @if (isConfirmed('currentSalary')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>Per month</mat-hint>
+              <mat-error>{{ error('currentSalary') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Expected Salary</mat-label>
+              <mat-icon matIconPrefix>trending_up</mat-icon>
+              <span matTextPrefix>AED&nbsp;</span>
+              <input
+                matInput
+                formControlName="expectedSalary"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+              />
+              @if (isConfirmed('expectedSalary')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-hint>Per month</mat-hint>
+              <mat-error>{{ error('expectedSalary') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Notice Period</mat-label>
+              <mat-icon matIconPrefix>event</mat-icon>
+              <mat-select formControlName="noticePeriod">
+                @for (option of noticePeriods; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('noticePeriod') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Employment Status</mat-label>
+              <mat-icon matIconPrefix>assignment_ind</mat-icon>
+              <mat-select formControlName="employmentStatus">
+                @for (option of employmentStatuses; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('employmentStatus') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Visa Status</mat-label>
+              <mat-icon matIconPrefix>credit_card</mat-icon>
+              <mat-select formControlName="visaStatus">
+                <mat-option [value]="null">Not specified</mat-option>
+                @for (option of visaStatuses; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('visaStatus') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Preferred Job Location</mat-label>
+              <mat-icon matIconPrefix>map</mat-icon>
+              <mat-select formControlName="preferredJobLocations" multiple>
+                @for (option of jobLocations; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('preferredJobLocations') }}</mat-error>
+            </mat-form-field>
+            <div class="full sponsorship">
+              <mat-checkbox
+                formControlName="sponsorshipRequired"
+                aria-describedby="sponsorship-hint"
+                >Sponsorship required</mat-checkbox
+              >
+              <p id="sponsorship-hint">Tick this if you need an employer to sponsor your visa.</p>
+            </div>
+          </div>
+        </section>
+        <section id="section-additional" tabindex="-1">
+          <h2>Additional Information</h2>
+          <div class="fields">
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Highest Qualification</mat-label>
+              <mat-icon matIconPrefix>school</mat-icon>
+              <mat-select formControlName="highestQualification">
+                <mat-option [value]="null">Not specified</mat-option>
+                @for (option of qualifications; track option) {
+                  <mat-option [value]="option">{{ option }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ error('highestQualification') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Technical Skills</mat-label>
+              <mat-icon matIconPrefix>build</mat-icon>
+              <textarea matInput formControlName="technicalSkills" rows="3"></textarea>
+              @if (isConfirmed('technicalSkills')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('technicalSkills') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Certifications</mat-label>
+              <mat-icon matIconPrefix>verified</mat-icon>
+              <textarea matInput formControlName="certifications" rows="3"></textarea>
+              @if (isConfirmed('certifications')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('certifications') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>LinkedIn Profile</mat-label>
+              <svg matIconPrefix class="mat-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"
+                />
+              </svg>
+              <input
+                matInput
+                formControlName="linkedInProfile"
+                inputmode="url"
+                placeholder="linkedin.com/in/your-name"
+              />
+              @if (isConfirmed('linkedInProfile')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('linkedInProfile') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>GitHub Profile</mat-label>
+              <svg matIconPrefix class="mat-icon" viewBox="-2 -2 20 20" aria-hidden="true">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              <input
+                matInput
+                formControlName="gitHubProfile"
+                inputmode="url"
+                placeholder="github.com/your-name"
+              />
+              @if (isConfirmed('gitHubProfile')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('gitHubProfile') }}</mat-error>
+            </mat-form-field>
+            <div class="full upload">
+              <input
+                #resumeInput
+                type="file"
+                hidden
+                accept=".pdf,.doc,.docx"
+                (change)="selectResume(resumeInput)"
+              />
+              <button
+                mat-stroked-button
+                type="button"
+                aria-describedby="resume-help"
+                (click)="resumeInput.click()"
+              >
+                <mat-icon>upload_file</mat-icon>
+                {{ resume() ? 'Replace resume' : 'Upload resume' }}
+              </button>
+              @if (resume(); as file) {
+                <span class="file">{{ file.name }}</span>
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Remove resume"
+                  (click)="removeResume()"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+              <p id="resume-help">Optional. PDF, DOC or DOCX, up to 5 MB.</p>
+              @if (resumeError()) {
+                <p class="error" role="alert">{{ resumeError() }}</p>
+              }
+            </div>
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Additional Comments</mat-label>
+              <mat-icon matIconPrefix>chat_bubble_outline</mat-icon>
+              <textarea matInput formControlName="additionalComments" rows="4"></textarea>
+              @if (isConfirmed('additionalComments')) {
+                <mat-icon matIconSuffix class="confirmed">check_circle</mat-icon>
+              }
+              <mat-error>{{ error('additionalComments') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </section>
+
+        @if (submitting()) {
+          <mat-progress-bar mode="indeterminate" aria-label="Saving your registration" />
+        }
+        <div class="actions">
+          <p>Only our recruitment team can see your details.</p>
+          <button
+            mat-button
+            type="button"
+            [disabled]="submitting() || preparingPhoto()"
+            (click)="reset()"
+          >
+            Reset
+          </button>
+          <button mat-flat-button type="submit" [disabled]="submitting() || preparingPhoto()">
+            {{ submitting() ? 'Submitting…' : 'Submit registration' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

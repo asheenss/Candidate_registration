@@ -1,0 +1,203 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Candidate Directory</h1>
+      @if (statistics(); as totals) {
+        <p>
+          <strong>{{ totals.totalCandidates | number }}</strong> registered,
+          <strong>{{ totals.currentlyEmployed | number }}</strong> currently employed
+        </p>
+      }
+    </div>
+    <button mat-flat-button type="button" [disabled]="exporting()" (click)="export()">
+      <mat-icon>download</mat-icon>
+      {{ exporting() ? 'Exporting…' : 'Export all to CSV' }}
+    </button>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+        <mat-label>Search by name, email, company or job title</mat-label>
+        <mat-icon matIconPrefix>search</mat-icon>
+        <input matInput type="search" [formControl]="search" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="status" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-icon matIconPrefix>filter_list</mat-icon>
+        <mat-select [value]="query().status" (valueChange)="filter({ status: $event })">
+          <mat-option value="">All</mat-option>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ status }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="status" subscriptSizing="dynamic">
+        <mat-label>Sponsorship</mat-label>
+        <mat-icon matIconPrefix>flight_land</mat-icon>
+        <mat-select
+          [value]="query().sponsorshipRequired"
+          (valueChange)="filter({ sponsorshipRequired: $event })"
+        >
+          <mat-option value="">All</mat-option>
+          <mat-option [value]="true">Required</mat-option>
+          <mat-option [value]="false">Not required</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="progress">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading candidates" />
+      }
+    </div>
+
+    @if (error()) {
+      <div class="message" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+      </div>
+    } @else {
+      <div class="table" tabindex="0" role="region" aria-label="Candidates">
+        <table
+          mat-table
+          matSort
+          matSortActive="registeredAt"
+          matSortDirection="desc"
+          [dataSource]="rows()"
+          (matSortChange)="sort($event)"
+        >
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Candidate ID</th>
+            <td mat-cell *matCellDef="let row" class="nowrap id">{{ row.id }}</td>
+          </ng-container>
+          <ng-container matColumnDef="firstName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>First Name</th>
+            <td mat-cell *matCellDef="let row" class="name" dir="auto">{{ row.firstName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="lastName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Last Name</th>
+            <td mat-cell *matCellDef="let row" class="name" dir="auto">{{ row.lastName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let row">
+              <span [class]="'tag ' + row.status.toLowerCase()">{{ row.status }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="sponsorshipRequired">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Sponsorship</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">
+              {{
+                row.sponsorshipRequired === null
+                  ? '—'
+                  : row.sponsorshipRequired
+                    ? 'Required'
+                    : 'Not required'
+              }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+            <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+          </ng-container>
+          <ng-container matColumnDef="mobileNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Mobile</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">{{ row.mobileNumber }}</td>
+          </ng-container>
+          <ng-container matColumnDef="currentJobTitle">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Current Job</th>
+            <td mat-cell *matCellDef="let row">{{ row.currentJobTitle }}</td>
+          </ng-container>
+          <ng-container matColumnDef="currentCompany">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
+            <td mat-cell *matCellDef="let row">{{ row.currentCompany }}</td>
+          </ng-container>
+          <ng-container matColumnDef="totalExperience">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Experience</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">{{ row.totalExperience }} yrs</td>
+          </ng-container>
+          <ng-container matColumnDef="expectedSalary">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Expected Salary</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">
+              {{ row.expectedSalary === null ? '—' : 'AED ' + (row.expectedSalary | number) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="noticePeriod">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Notice Period</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="tag" [class.available]="row.noticePeriod === 'Immediate'">{{
+                row.noticePeriod
+              }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="currentLocation">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Location</th>
+            <td mat-cell *matCellDef="let row">{{ row.currentLocation }}</td>
+          </ng-container>
+          <ng-container matColumnDef="registeredAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Registered</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">
+              {{ row.registeredAt | date: 'dd MMM yyyy' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions" stickyEnd>
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let row" class="nowrap">
+              <a mat-button [routerLink]="['/candidates', row.id]">View details</a>
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'More actions for ' + row.firstName + ' ' + row.lastName"
+                [matMenuTriggerFor]="actions"
+                [matMenuTriggerData]="{ row }"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+
+      <mat-menu #actions="matMenu">
+        <ng-template matMenuContent let-row="row">
+          <button mat-menu-item type="button" (click)="idCard.download(row)">
+            <mat-icon>badge</mat-icon>Download ID card
+          </button>
+          @for (decision of decisions; track decision.status) {
+            @if (row.status !== decision.status) {
+              <button mat-menu-item type="button" (click)="setStatus(row, decision.status)">
+                <mat-icon>{{ decision.icon }}</mat-icon>{{ decision.label }}
+              </button>
+            }
+          }
+          <button mat-menu-item type="button" (click)="delete(row)">
+            <mat-icon>delete</mat-icon>Delete
+          </button>
+        </ng-template>
+      </mat-menu>
+
+      @if (!loading() && rows().length === 0) {
+        <div class="message">
+          <mat-icon aria-hidden="true">person_search</mat-icon>
+          <p>
+            {{ emptyMessage() }}
+          </p>
+        </div>
+      }
+
+      <mat-paginator
+        showFirstLastButtons
+        [length]="totalCount()"
+        [pageIndex]="query().page - 1"
+        [pageSize]="query().pageSize"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="changePage($event)"
+      />
+    }
+  </div>
+</div>

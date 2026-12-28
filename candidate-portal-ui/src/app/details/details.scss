@@ -1,0 +1,84 @@
+.back {
+  margin: -12px 0 16px -12px;
+}
+
+.contact {
+  max-width: 320px;
+  margin-top: 20px;
+
+  button {
+    width: 100%;
+  }
+
+  .id-card {
+    margin-bottom: 12px;
+  }
+
+  p {
+    margin: 10px 0 0;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-header .tag {
+  margin-right: 8px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+section {
+  padding: 28px 32px 32px;
+
+  & + section {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 600px) {
+    padding: 24px 16px;
+  }
+}
+
+h2 {
+  margin-bottom: 20px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 32px;
+  margin: 0;
+
+  .full {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+dt {
+  margin-bottom: 2px;
+  color: var(--ink-soft);
+}
+
+dd {
+  max-width: 70ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  white-space: pre-line; // Keeps the line breaks candidates typed.
+}
+
+dd a {
+  color: var(--petrol);
+}

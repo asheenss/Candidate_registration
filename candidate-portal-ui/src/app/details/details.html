@@ -1,0 +1,224 @@
+<div class="page">
+  <a mat-button routerLink="/candidates" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    Candidate Directory
+  </a>
+
+  @if (result.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading candidate" />
+  } @else if (error()) {
+    <div class="panel">
+      <div class="message" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="result.reload()">Try again</button>
+      </div>
+    </div>
+  } @else if (candidate(); as c) {
+    <div class="with-aside">
+      <aside>
+        <app-candidate-card [details]="c" [photo]="photo()" [badge]="c.status" />
+        <div class="contact">
+          <button mat-stroked-button type="button" class="id-card" (click)="idCard.download(c)">
+            <mat-icon>badge</mat-icon>
+            Download ID card
+          </button>
+          @if (c.resumeFileName) {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="downloading()"
+              (click)="downloadResume(c)"
+            >
+              <mat-icon>download</mat-icon>
+              Download resume
+            </button>
+            <p>{{ c.resumeFileName }}</p>
+          } @else {
+            <p>No resume was uploaded.</p>
+          }
+        </div>
+      </aside>
+
+      <div>
+        <div class="page-header">
+          <div>
+            <h1 dir="auto">{{ c.firstName }} {{ c.lastName }}</h1>
+            <p>
+              <span [class]="'tag ' + c.status.toLowerCase()">{{ c.status }}</span>
+              Registered on {{ c.registeredAt | date: "d MMMM yyyy 'at' HH:mm" }}
+            </p>
+          </div>
+          <div class="decisions">
+            @for (decision of decisions; track decision.status) {
+              @if (c.status !== decision.status) {
+                <button
+                  type="button"
+                  [matButton]="nextStep[c.status] === decision.status ? 'filled' : 'outlined'"
+                  [disabled]="saving()"
+                  (click)="setStatus(c, decision.status)"
+                >
+                  <mat-icon>{{ decision.icon }}</mat-icon>{{ decision.label }}
+                </button>
+              }
+            }
+            <button
+              mat-button
+              type="button"
+              class="danger-text"
+              [disabled]="saving()"
+              (click)="delete(c)"
+            >
+              <mat-icon>delete</mat-icon>Delete
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <section>
+            <h2>Personal Information</h2>
+            <dl>
+              <div>
+                <dt>First name</dt>
+                <dd>{{ c.firstName }}</dd>
+              </div>
+              <div>
+                <dt>Last name</dt>
+                <dd>{{ c.lastName }}</dd>
+              </div>
+              <div>
+                <dt>Date of birth</dt>
+                <dd>{{ c.dateOfBirth | date: 'dd MMM yyyy' }}</dd>
+              </div>
+              <div>
+                <dt>Gender</dt>
+                <dd>{{ c.gender || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Nationality</dt>
+                <dd>{{ c.nationality || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Mobile number</dt>
+                <dd>
+                  <a [href]="'tel:' + c.mobileNumber">{{ c.mobileNumber }}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Email address</dt>
+                <dd>
+                  <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Current location</dt>
+                <dd>{{ c.currentLocation }}</dd>
+              </div>
+              <div class="full">
+                <dt>Address</dt>
+                <dd>{{ c.address || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section>
+            <h2>Professional Information</h2>
+            <dl>
+              <div>
+                <dt>Current job title</dt>
+                <dd>{{ c.currentJobTitle }}</dd>
+              </div>
+              <div>
+                <dt>Current company</dt>
+                <dd>{{ c.currentCompany }}</dd>
+              </div>
+              <div>
+                <dt>Total experience</dt>
+                <dd>{{ c.totalExperience }} years</dd>
+              </div>
+              <div>
+                <dt>Relevant experience</dt>
+                <dd>{{ c.relevantExperience === null ? '—' : c.relevantExperience + ' years' }}</dd>
+              </div>
+              <div>
+                <dt>Current salary</dt>
+                <dd>{{ c.currentSalary === null ? '—' : 'AED ' + (c.currentSalary | number) }}</dd>
+              </div>
+              <div>
+                <dt>Expected salary</dt>
+                <dd>
+                  {{ c.expectedSalary === null ? '—' : 'AED ' + (c.expectedSalary | number) }}
+                </dd>
+              </div>
+              <div>
+                <dt>Notice period</dt>
+                <dd>{{ c.noticePeriod }}</dd>
+              </div>
+              <div>
+                <dt>Employment status</dt>
+                <dd>{{ c.employmentStatus }}</dd>
+              </div>
+              <div>
+                <dt>Visa status</dt>
+                <dd>{{ c.visaStatus || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Sponsorship required</dt>
+                <dd>
+                  {{ c.sponsorshipRequired === null ? '—' : c.sponsorshipRequired ? 'Yes' : 'No' }}
+                </dd>
+              </div>
+              <div>
+                <dt>Preferred job location</dt>
+                <dd>{{ c.preferredJobLocations.join(', ') || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+          <section>
+            <h2>Additional Information</h2>
+            <dl>
+              <div class="full">
+                <dt>Highest qualification</dt>
+                <dd>{{ c.highestQualification || '—' }}</dd>
+              </div>
+              <div class="full">
+                <dt>Technical skills</dt>
+                <dd>{{ c.technicalSkills || '—' }}</dd>
+              </div>
+              <div class="full">
+                <dt>Certifications</dt>
+                <dd>{{ c.certifications || '—' }}</dd>
+              </div>
+              <div>
+                <dt>LinkedIn profile</dt>
+                <dd>
+                  @if (c.linkedInProfile) {
+                    <a [href]="c.linkedInProfile" target="_blank" rel="noopener noreferrer">{{
+                      c.linkedInProfile
+                    }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>GitHub profile</dt>
+                <dd>
+                  @if (c.gitHubProfile) {
+                    <a [href]="c.gitHubProfile" target="_blank" rel="noopener noreferrer">{{
+                      c.gitHubProfile
+                    }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div class="full">
+                <dt>Additional comments</dt>
+                <dd>{{ c.additionalComments || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  }
+</div>

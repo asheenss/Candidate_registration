@@ -1,0 +1,56 @@
+<header>
+  <div class="bar">
+    <a class="logo" routerLink="/register">
+      <img src="favicon.svg" alt="" width="36" height="36" />
+      Candidate Portal
+    </a>
+
+    <nav class="wide" aria-label="Main">
+      @for (link of links(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+          link.label
+        }}</a>
+      }
+    </nav>
+
+    <button
+      mat-icon-button
+      class="theme"
+      type="button"
+      [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      (click)="theme.toggle()"
+    >
+      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    @if (auth.isSignedIn()) {
+      <button mat-stroked-button class="wide" type="button" (click)="signOut()">Sign out</button>
+    } @else {
+      <a mat-stroked-button class="wide" routerLink="/login">Sign in</a>
+    }
+
+    <button
+      mat-icon-button
+      class="menu-button"
+      type="button"
+      [matMenuTriggerFor]="menu"
+      aria-label="Open menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    <mat-menu #menu="matMenu">
+      @for (link of links(); track link.path) {
+        <a mat-menu-item [routerLink]="link.path">{{ link.label }}</a>
+      }
+      @if (auth.isSignedIn()) {
+        <button mat-menu-item type="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <a mat-menu-item routerLink="/login">Sign in</a>
+      }
+    </mat-menu>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>

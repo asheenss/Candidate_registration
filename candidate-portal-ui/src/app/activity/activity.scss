@@ -1,0 +1,28 @@
+.filter {
+  flex: 0 1 260px;
+
+  @media (max-width: 600px) {
+    flex-basis: 100%;
+  }
+}
+
+.action {
+  font-weight: 600;
+}
+
+.mat-column-candidate {
+  min-width: 170px;
+}
+
+.mat-column-details {
+  min-width: 220px;
+  max-width: 420px;
+}
+
+td a {
+  color: var(--petrol);
+}
+
+.id {
+  white-space: nowrap;
+}

@@ -1,0 +1,116 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Activity Log</h1>
+      <p>What administrators and visitors did, newest first. Times are in your time zone.</p>
+    </div>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="result.isLoading()"
+      (click)="result.reload()"
+    >
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <div class="panel">
+    <div class="filters">
+      <mat-form-field appearance="outline" class="filter" subscriptSizing="dynamic">
+        <mat-label>Who</mat-label>
+        <mat-icon matIconPrefix>person</mat-icon>
+        <mat-select [value]="query().actor" (valueChange)="update({ actor: $event })">
+          <mat-option value="">Everyone</mat-option>
+          @for (actor of actors; track actor) {
+            <mat-option [value]="actor">{{ actor }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="filter" subscriptSizing="dynamic">
+        <mat-label>Action</mat-label>
+        <mat-icon matIconPrefix>filter_list</mat-icon>
+        <mat-select [value]="query().action" (valueChange)="update({ action: $event })">
+          <mat-option value="">All actions</mat-option>
+          @for (action of actions; track action) {
+            <mat-option [value]="action">{{ action }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="progress">
+      @if (result.isLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading the activity log" />
+      }
+    </div>
+
+    @if (error()) {
+      <div class="message" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="result.reload()">Try again</button>
+      </div>
+    } @else {
+      <div class="table" tabindex="0" role="region" aria-label="Activity">
+        <table mat-table [dataSource]="entries().items">
+          <ng-container matColumnDef="time">
+            <th mat-header-cell *matHeaderCellDef>Time</th>
+            <td mat-cell *matCellDef="let entry" class="nowrap">
+              {{ entry.time | date: 'dd MMM yyyy, HH:mm:ss' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actor">
+            <th mat-header-cell *matHeaderCellDef>Who</th>
+            <td mat-cell *matCellDef="let entry">{{ entry.actor }}</td>
+          </ng-container>
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let entry" class="nowrap action">{{ entry.action }}</td>
+          </ng-container>
+          <ng-container matColumnDef="candidate">
+            <th mat-header-cell *matHeaderCellDef>Candidate</th>
+            <td mat-cell *matCellDef="let entry">
+              @if (entry.candidateName) {
+                <a [routerLink]="['/candidates', entry.candidateId]"
+                  ><bdi>{{ entry.candidateName }}</bdi></a
+                >&ngsp;<span class="id">{{ entry.candidateId }}</span>
+              } @else if (entry.candidateId) {
+                Deleted <span class="id">{{ entry.candidateId }}</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef>Details</th>
+            <td mat-cell *matCellDef="let entry">{{ entry.details }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+
+      @if (!result.isLoading() && entries().items.length === 0) {
+        <div class="message">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <p>
+            {{
+              query().actor || query().action
+                ? 'Nothing in the log matches these filters.'
+                : 'Nothing has been logged yet. New actions appear here.'
+            }}
+          </p>
+        </div>
+      }
+
+      <mat-paginator
+        showFirstLastButtons
+        [length]="entries().totalCount"
+        [pageIndex]="query().page - 1"
+        [pageSize]="query().pageSize"
+        [pageSizeOptions]="[25, 50, 100]"
+        (page)="update({ page: $event.pageIndex + 1, pageSize: $event.pageSize })"
+      />
+    }
+  </div>
+</div>

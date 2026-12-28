@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>An overview of everyone who has registered.</p>
+    </div>
+  </div>
+
+  @if (result.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading dashboard" />
+  } @else if (error()) {
+    <div class="panel">
+      <div class="message" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="result.reload()">Try again</button>
+      </div>
+    </div>
+  } @else {
+    <div class="panel cards">
+      @for (card of cards(); track card.label) {
+        <div class="total">
+          <div class="label">{{ card.label }}</div>
+          <div class="value">{{ card.value | number }}</div>
+          <div class="note">{{ card.note }}</div>
+        </div>
+      }
+    </div>
+
+    <div class="latest-header">
+      <h2>Latest registrations</h2>
+      <a mat-button routerLink="/candidates">View all candidates</a>
+    </div>
+    <div class="panel latest">
+      @for (candidate of latest(); track candidate.id) {
+        <a class="row" [routerLink]="['/candidates', candidate.id]">
+          <span class="initials" aria-hidden="true">{{ initials(candidate) }}</span>
+          <span class="who">
+            <strong dir="auto">{{ candidate.firstName }} {{ candidate.lastName }}</strong>
+            <small>{{ candidate.currentJobTitle }}, {{ candidate.currentCompany }}</small>
+          </span>
+          <span class="tag" [class.available]="candidate.noticePeriod === 'Immediate'">{{
+            candidate.noticePeriod
+          }}</span>
+          <time [attr.datetime]="candidate.registeredAt">{{
+            candidate.registeredAt | date: 'dd MMM yyyy'
+          }}</time>
+        </a>
+      } @empty {
+        <div class="message">
+          <mat-icon aria-hidden="true">inbox</mat-icon>
+          <p>No candidates have registered yet. New registrations appear here.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

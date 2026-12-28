@@ -1,0 +1,53 @@
+// Pages that list records in a table.
+
+.panel {
+  overflow: hidden;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 20px 16px;
+}
+
+// Keeps the table from moving when the progress bar appears.
+.progress {
+  height: 4px;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+th {
+  background: var(--mat-sys-surface-container-low);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+tr.mat-mdc-row:hover td {
+  background: var(--mat-sys-surface-container-low);
+}
+
+td {
+  max-width: 260px;
+  overflow-wrap: break-word;
+}
+
+th,
+td {
+  padding: 0 14px;
+}
+
+td {
+  padding-block: 10px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.id {
+  color: var(--ink-soft);
+}

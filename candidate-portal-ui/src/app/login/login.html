@@ -1,0 +1,47 @@
+<div class="page">
+  <div class="panel split">
+    <div class="form">
+      <h1>Sign in</h1>
+      <p>Sign in to view the candidate directory and dashboard.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>User name</mat-label>
+          <mat-icon matIconPrefix>person</mat-icon>
+          <input matInput formControlName="username" autocomplete="username" />
+          <mat-error>Enter your user name.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <mat-icon matIconPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+          <button
+            mat-icon-button
+            matIconSuffix
+            type="button"
+            [attr.aria-label]="showPassword() ? 'Hide what you typed' : 'Show what you typed'"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>Enter your password.</mat-error>
+        </mat-form-field>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    </div>
+    <div class="art" aria-hidden="true">
+      <app-candidate-card [details]="{ id: 'CAND-0001' }" />
+      <app-candidate-card [details]="{ id: 'CAND-0002' }" />
+      <app-candidate-card [details]="{ id: 'CAND-0003' }" />
+    </div>
+  </div>
+</div>

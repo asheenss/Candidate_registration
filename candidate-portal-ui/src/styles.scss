@@ -1,0 +1,272 @@
+@use '@angular/material' as mat;
+
+html {
+  // Palette, as light-dark(light mode, dark mode). Saffron belongs to the candidate card and to shortlisted candidates.
+  --petrol: light-dark(#0b4f55, #86cdd1);
+  --petrol-deep: light-dark(#07363b, #d5eced);
+  --mist: light-dark(#eef3f3, #0c181a);
+  --surface: light-dark(#fff, #142426);
+  --line: light-dark(#d3dede, #2c4144);
+  --ink: light-dark(#14282b, #e4eeee);
+  --ink-soft: light-dark(#4d6366, #a3b8ba);
+  --green: light-dark(#2b7a45, #78d197);
+  --saffron: #f2b33d;
+  --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+
+  // Follows the device, unless the user chose a mode (see theme.ts).
+  color-scheme: light dark;
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  // Printers leave out backgrounds, and light text would disappear.
+  @media print {
+    color-scheme: light !important;
+  }
+
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: (
+        plain-family: "'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif",
+        brand-family: "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif",
+      ),
+      density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: var(--petrol),
+      on-primary: light-dark(#fff, #062c30),
+      primary-container: light-dark(#d5e8e8, #18464b),
+      on-primary-container: var(--petrol-deep),
+      secondary-container: light-dark(#dceaea, #214347),
+      on-secondary-container: var(--petrol-deep),
+      surface: var(--surface),
+      surface-container-low: light-dark(#f6f9f9, #1a2d2f),
+      surface-container: light-dark(#fff, #1d3134),
+      surface-container-high: light-dark(#fff, #1d3134),
+      on-surface: var(--ink),
+      on-surface-variant: var(--ink-soft),
+      outline: light-dark(#7d9194, #7a9194),
+      outline-variant: var(--line),
+      error: light-dark(#b3261e, #ffb4ab),
+    )
+  );
+  @include mat.table-overrides(
+    (
+      row-item-outline-color: var(--line),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 6px,
+      outlined-container-shape: 6px,
+      text-container-shape: 6px,
+      filled-container-height: 44px,
+      outlined-container-height: 44px,
+    )
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mist);
+  color: var(--ink);
+  font: var(--mat-sys-body-medium);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--petrol) 45%, transparent);
+  outline-offset: 2px;
+}
+
+// Layout shared by every page.
+.page {
+  box-sizing: border-box;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+
+  @media (max-width: 600px) {
+    padding: 24px 16px 56px;
+  }
+}
+
+// A side column that stays in view next to longer content.
+.with-aside {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 56px;
+
+  > aside {
+    position: sticky;
+    top: 96px;
+  }
+
+  @media (max-width: 1000px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+
+    > aside {
+      position: static;
+    }
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+
+  p {
+    max-width: 70ch;
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.page h1 {
+  margin: 0;
+  font: 500 32px/40px var(--font-display);
+  letter-spacing: -0.02em;
+
+  @media (max-width: 600px) {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}
+
+.page h2 {
+  margin: 0;
+  font: 500 20px/28px var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+// The white working surface. A page has one, divided by rules, rather than many boxes.
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.available,
+  &.selected {
+    background: light-dark(#dcefe1, #1d4029);
+    color: light-dark(#1c5a31, #a8dfba);
+  }
+
+  &.shortlisted {
+    background: light-dark(#fcebc5, #463610);
+    color: light-dark(#6b4700, #f7d083);
+  }
+
+  &.rejected {
+    background: light-dark(#f9e1df, #4e221f);
+    color: light-dark(#8c1d18, #ffbab3);
+  }
+}
+
+// Buttons for what cannot be undone.
+.danger {
+  @include mat.button-overrides(
+    (
+      filled-container-color: #b3261e,
+      filled-label-text-color: #fff,
+    )
+  );
+}
+
+.danger-text {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--mat-sys-error),
+    )
+  );
+}
+
+// Icons inside form fields. Next to a multi-line box, the icon lines up with the first line.
+.mat-mdc-form-field-icon-prefix .mat-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--petrol);
+  fill: currentColor;
+  font-size: 22px;
+}
+
+// Keeps a tick and a button side by side in the narrow boxes of a phone.
+.mat-mdc-form-field-icon-suffix {
+  display: flex;
+  align-items: center;
+}
+
+mat-form-field:has(textarea) .mat-mdc-form-field-icon-prefix,
+mat-form-field:has(textarea) .mat-mdc-form-field-icon-suffix {
+  align-self: flex-start;
+  padding-top: 18px;
+}
+
+// Hints and errors take up room, so a message that wraps on a phone pushes the next field down.
+.mat-mdc-form-field-subscript-wrapper {
+  min-height: 20px;
+
+  &::before {
+    display: none !important;
+  }
+
+  .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field-error-wrapper {
+    position: static;
+  }
+}
+
+// Empty, error and not-found messages.
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 64px 24px;
+  color: var(--ink-soft);
+  text-align: center;
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--petrol);
+    font-size: 40px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

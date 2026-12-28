@@ -1,0 +1,215 @@
+aside {
+  nav {
+    max-width: 320px;
+    margin-top: 12px;
+  }
+
+  nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover span {
+      text-decoration: underline;
+    }
+
+    mat-icon {
+      color: var(--mat-sys-outline);
+
+      &.complete {
+        color: var(--petrol);
+      }
+    }
+
+    small {
+      margin-left: auto;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    // As wide as "100%", so the numbers line up.
+    strong {
+      min-width: 42px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-align: right;
+    }
+  }
+
+  // On small screens the form comes first; the card appears once it is issued.
+  @media (max-width: 1000px) {
+    display: none;
+  }
+}
+
+section {
+  padding: 32px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 88px;
+
+  &:focus {
+    outline: none;
+  }
+
+  h2 {
+    margin-bottom: 22px;
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+
+  .full {
+    grid-column: 1 / -1;
+  }
+}
+
+// Lines the checkbox up with the boxes above, and its hint with the label.
+.sponsorship {
+  margin-left: -11px;
+
+  p {
+    margin: -6px 0 0 44px;
+    color: var(--ink-soft);
+  }
+}
+
+.arrow {
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.confirmed {
+  color: var(--green);
+}
+
+.upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px dashed var(--mat-sys-outline);
+  border-radius: 6px;
+  background: var(--mat-sys-surface-container-low);
+
+  img {
+    width: 64px;
+    height: 80px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .file {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .error {
+    color: var(--mat-sys-error);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 32px;
+
+  p {
+    flex: 1 1 260px;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 40px 72px;
+  padding: 32px 0;
+
+  app-candidate-card {
+    flex: 0 1 320px;
+  }
+
+  > div {
+    flex: 0 1 440px;
+  }
+
+  p {
+    margin: 14px 0 0;
+    color: var(--ink-soft);
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  strong {
+    color: var(--ink);
+  }
+
+  button {
+    margin-top: 28px;
+  }
+}
+
+// The one moment of motion: the finished card is handed over.
+@media (prefers-reduced-motion: no-preference) {
+  .issue {
+    transform-origin: 50% 0;
+    animation: issue 700ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  @keyframes issue {
+    from {
+      opacity: 0;
+      transform: translateY(-48px) rotate(-5deg);
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  section {
+    padding: 24px 16px;
+  }
+
+  .upload {
+    column-gap: 10px;
+    padding: 16px;
+  }
+
+  .actions {
+    padding: 20px 16px;
+
+    button[type='submit'] {
+      flex: 1;
+    }
+  }
+}
